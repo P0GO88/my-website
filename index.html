@@ -26,17 +26,24 @@
       background: #FFFFFF;
     }
 
-
-    about_button {
-      background: ##df0e0e;
+    .about_button {
+      background: #df0e0e;
       color: white;
       border: none;
-      z-index: 1001;
       padding: 15px 28px;
       border-radius: 8px;
       font-size: 16px;
       cursor: pointer;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 1001;
     }
+
+    .about_button:hover {
+       background: #b91c1c;
+    }
+    
     .logo {
     position: absolute;
     top: 15px;
@@ -87,9 +94,9 @@
   
   <header>
     <h1></h1>
-    <about_button onclick="alert('')">
-        About
-    </about_button>
+    <button class="about_button" onclick="alert('About Hardy Blimp co')">
+      About
+    </button>
     <img src="logo.png" alt="Logo" class="logo">
   </header>
   <header2></header2>
