@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hardy Blimp Co</title>
+  <title>Hardy Blimp co</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,17 +17,26 @@
       text-align: center;
     }
 
+
     header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
       padding: 50px;
       background: #FFFFFF;
-      position: relative;
     }
 
     .logo {
-      position: absolute;
-      top: 15px;
-      left: 20px;
-      width: 300px;
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    width: 300px;
+    }
+
+
+    header h1 {
+      color: #60a5fa;
+      margin: 0;
     }
 
     main {
@@ -58,7 +67,7 @@
     }
 
     footer {
-      padding: 100px 20px;
+      padding: 250px;
       color: #94a3b8;
     }
   </style>
@@ -66,18 +75,17 @@
 <body>
 
   <header>
-    <img src="logo.png" alt="Hardy Blimp Co Logo" class="logo">
+    <h1></h1>
+    <img src="logo.png" alt="Logo" class="logo">
   </header>
 
   <main>
-    <img src="zeppelin.gif" alt="Animated Zeppelin" width="300" height="200">
     <h2>Michigan's leader in airship development</h2>
-    <p>Innovating the future of lighter-than-air flight.</p>
-    <button onclick="alert('More information coming soon!')">
+    <p></p>
+    <button onclick="alert('')">
       Learn More
     </button>
   </main>
-
   <footer>
     ©2026 Albert Hardy
   </footer>
