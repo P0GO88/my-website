@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -280,13 +279,19 @@ html
     const map = L.map("map").setView([36.5, -40.0], 3);
     L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {
       attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: "abcd",
       maxZoom: 18
     }).addTo(map);
 
     function createBlimpIcon(heading = 0) {
+      const markerDiv = document.createElement("div");
+      markerDiv.className = "blimp-marker";
+      markerDiv.style.transform = "rotate(" + heading + "deg)";
+      markerDiv.textContent = "🛸";
+
       return L.divIcon({
         className: "custom-blimp-icon",
-        html: `<div class="blimp-marker" style="transform: rotate(${heading}deg);">🛸</div>`,
+        html: markerDiv.outerHTML,
         iconSize:,
         iconAnchor: [15, 15]
       });
@@ -302,12 +307,12 @@ html
       }
 
       statusText.textContent = "Scanning ADS-B...";
-      const queryParams = FLEET.map(b => `icao24=${b.icao24}`).join("&");
-      const url = `https://opensky-network.org{queryParams}`;
+      const queryParams = FLEET.map(b => "icao24=" + b.icao24).join("&");
+      const url = "https://opensky-network.org?" + queryParams;
 
       try {
         const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         
         const liveStates = {};
@@ -324,8 +329,8 @@ html
         }
 
         renderFleet(liveStates);
-        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        statusText.textContent = `Live • Updated ${now}`;
+        const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        statusText.textContent = "Live • Updated " + now;
       } catch (err) {
         console.warn("OpenSky API rate-limited or unreachable:", err);
         statusText.textContent = "API Rate Limited (Try Demo Mode)";
@@ -350,38 +355,57 @@ html
         const isAirborne = Boolean(live && live.lat && live.lon);
 
         if (isAirborne) {
+          const popupText = "<b>" + blimp.name + "</b><br>Reg: " + blimp.reg + "<br>Alt: " + live.altFt + " ft | Speed: " + live.speedKts + " kts";
           if (markers[blimp.icao24]) {
             markers[blimp.icao24].setLatLng([live.lat, live.lon]);
             markers[blimp.icao24].setIcon(createBlimpIcon(live.heading));
+            markers[blimp.icao24].setPopupContent(popupText);
           } else {
             markers[blimp.icao24] = L.marker([live.lat, live.lon], {
               icon: createBlimpIcon(live.heading)
             })
             .addTo(map)
-            .bindPopup(`<b>${blimp.name}</b><br>Reg: ${blimp.reg}<br>Alt: ${live.altFt} ft | Speed: ${live.speedKts} kts`);
+            .bindPopup(popupText);
           }
-        } else if (markers[blimp.icao24]) {
-          map.removeLayer(markers[blimp.icao24]);
-          delete markers[blimp.icao24];
-        }
-
-        const card = document.createElement("div");
-        card.className = "blimp-card";
-        card.innerHTML = `
-          <div class="card-top">
 Use code with caution.
-${blimp.name}
-
-${isAirborne ? 'Airborne' : 'Hangared / Offline'}
-
-
-${blimp.reg} • ${blimp.operator}
-
-ALTITUDE${isAirborne ? live.altFt + ' ft' : '—'}
-SPEED${isAirborne ? live.speedKts + ' kts' : '—'}
-HEADING${isAirborne ? live.heading + '°' : '—'}
-
-`;
+} else if (markers[blimp.icao24]) {
+map.removeLayer(markers[blimp.icao24]);
+delete markers[blimp.icao24];
+}
+const card = document.createElement("div");
+card.className = "blimp-card";
+const cardTop = document.createElement("div");
+cardTop.className = "card-top";
+const nameEl = document.createElement("div");
+nameEl.className = "blimp-name";
+nameEl.textContent = blimp.name;
+const badgeEl = document.createElement("span");
+badgeEl.className = "badge " + (isAirborne ? "airborne" : "grounded");
+badgeEl.textContent = isAirborne ? "Airborne" : "Hangared / Offline";
+cardTop.appendChild(nameEl);
+cardTop.appendChild(badgeEl);
+const metaEl = document.createElement("div");
+metaEl.className = "blimp-meta";
+metaEl.textContent = blimp.reg + " • " + blimp.operator;
+const gridEl = document.createElement("div");
+gridEl.className = "telemetry-grid";
+const stats = [
+{ label: "ALTITUDE", val: isAirborne ? live.altFt + " ft" : "—" },
+{ label: "SPEED", val: isAirborne ? live.speedKts + " kts" : "—" },
+{ label: "HEADING", val: isAirborne ? live.heading + "°" : "—" }
+];
+stats.forEach(stat => {
+const item = document.createElement("div");
+item.className = "telemetry-item";
+const labelSpan = document.createElement("span");
+labelSpan.textContent = stat.label;
+item.appendChild(labelSpan);
+item.appendChild(document.createTextNode(stat.val));
+gridEl.appendChild(item);
+});
+card.appendChild(cardTop);
+card.appendChild(metaEl);
+card.appendChild(gridEl);
 card.onclick = () => {
 const targetCoords = isAirborne ? [live.lat, live.lon] : blimp.home;
 map.flyTo(targetCoords, isAirborne ? 11 : 9);
@@ -395,7 +419,7 @@ listEl.appendChild(card);
 function toggleDemo() {
 isDemoMode = !isDemoMode;
 const btn = document.getElementById("demo-btn");
-btn.textContent = Demo Mode: ${isDemoMode ? 'ON' : 'OFF'};
+btn.textContent = "Demo Mode: " + (isDemoMode ? "ON" : "OFF");
 btn.classList.toggle("active", isDemoMode);
 fetchBlimpData();
 }
