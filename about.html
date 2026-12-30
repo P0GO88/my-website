@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SkyWatch | Live Blimp & Airship Radar</title>
   
-  <!-- Leaflet Map CSS -->
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://cloudflare.com" />
   
   <style>
     :root {
@@ -151,7 +152,7 @@
       border-radius: 8px;
       padding: 1rem;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.1s;
+      transition: border-color 0.2s;
     }
 
     .blimp-card:hover {
@@ -246,7 +247,7 @@
     <div class="controls">
       <div class="status-pill">
         <div class="dot" id="status-dot"></div>
-        <span id="status-text">Connecting to OpenSky...</span>
+        <span id="status-text">Initializing radar...</span>
       </div>
       <button class="secondary" id="demo-btn" onclick="toggleDemo()">Demo Mode: OFF</button>
       <button onclick="fetchBlimpData()">Refresh Now</button>
@@ -261,8 +262,8 @@
     <div id="map"></div>
   </main>
 
-  <!-- Leaflet Map JS -->
-  <script src="https://unpkg.com"></script>
+  <!-- Leaflet JS -->
+  <script src="https://cloudflare.com"></script>
   
   <script>
     const FLEET = [
@@ -276,9 +277,11 @@
     let isDemoMode = false;
     let markers = {};
 
+    // Initialize Map with CARTO Dark Matter tiles
     const map = L.map("map").setView([36.5, -40.0], 3);
-    L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    const tileUrl = "https://{s}about:sanitized{z}/{x}/{y}{r}.png";
+    L.tileLayer(tileUrl, {
+      attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
       subdomains: "abcd",
       maxZoom: 18
     }).addTo(map);
@@ -292,11 +295,12 @@
       return L.divIcon({
         className: "custom-blimp-icon",
         html: markerDiv.outerHTML,
-        iconSize:,
+        iconSize: [30, 30],
         iconAnchor: [15, 15]
       });
     }
 
+    // Fetch live ADS-B data from adsb.lol (supports browser CORS without an API key)
     async function fetchBlimpData() {
       const statusText = document.getElementById("status-text");
       
@@ -306,34 +310,36 @@
         return;
       }
 
-      statusText.textContent = "Scanning ADS-B...";
-      const queryParams = FLEET.map(b => "icao24=" + b.icao24).join("&");
-      const url = "https://opensky-network.org?" + queryParams;
+      statusText.textContent = "Scanning ADSB.lol...";
+      const hexList = FLEET.map(b => b.icao24).join(",");
+      const apiUrl = "https://adsb.lol" + hexList;
 
       try {
-        const response = await fetch(url);
+        const response = await fetch(apiUrl);
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         
         const liveStates = {};
-        if (data.states) {
-          data.states.forEach(s => {
-            liveStates[s[0].toLowerCase()] = {
-              lon: s[5],
-              lat: s[6],
-              altFt: s[7] ? Math.round(s[7] * 3.28084) : 0,
-              speedKts: s[9] ? Math.round(s[9] * 1.94384) : 0,
-              heading: s[10] ? Math.round(s[10]) : 0
-            };
+        if (data.ac && Array.isArray(data.ac)) {
+          data.ac.forEach(aircraft => {
+            if (aircraft.hex && aircraft.lat && aircraft.lon) {
+              liveStates[aircraft.hex.toLowerCase()] = {
+                lat: aircraft.lat,
+                lon: aircraft.lon,
+                altFt: typeof aircraft.alt_baro === "number" ? Math.round(aircraft.alt_baro) : 0,
+                speedKts: typeof aircraft.gs === "number" ? Math.round(aircraft.gs) : 0,
+                heading: typeof aircraft.track === "number" ? Math.round(aircraft.track) : 0
+              };
+            }
           });
         }
 
         renderFleet(liveStates);
         const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        statusText.textContent = "Live • Updated " + now;
+        statusText.textContent = "ADSB.lol Live • " + now;
       } catch (err) {
-        console.warn("OpenSky API rate-limited or unreachable:", err);
-        statusText.textContent = "API Rate Limited (Try Demo Mode)";
+        console.warn("ADSB.lol fetch error:", err);
+        statusText.textContent = "Feed Offline (Try Demo Mode)";
         renderFleet({});
       }
     }
@@ -358,16 +364,16 @@
           const popupText = "<b>" + blimp.name + "</b><br>Reg: " + blimp.reg + "<br>Alt: " + live.altFt + " ft | Speed: " + live.speedKts + " kts";
           if (markers[blimp.icao24]) {
             markers[blimp.icao24].setLatLng([live.lat, live.lon]);
-            markers[blimp.icao24].setIcon(createBlimpIcon(live.heading));
-            markers[blimp.icao24].setPopupContent(popupText);
-          } else {
-            markers[blimp.icao24] = L.marker([live.lat, live.lon], {
-              icon: createBlimpIcon(live.heading)
-            })
-            .addTo(map)
-            .bindPopup(popupText);
-          }
 Use code with caution.
+markers[blimp.icao24].setIcon(createBlimpIcon(live.heading));
+markers[blimp.icao24].setPopupContent(popupText);
+} else {
+markers[blimp.icao24] = L.marker([live.lat, live.lon], {
+icon: createBlimpIcon(live.heading)
+})
+.addTo(map)
+.bindPopup(popupText);
+}
 } else if (markers[blimp.icao24]) {
 map.removeLayer(markers[blimp.icao24]);
 delete markers[blimp.icao24];
@@ -425,3 +431,13 @@ fetchBlimpData();
 }
 fetchBlimpData();
 setInterval(fetchBlimpData, 30000);
+
+
+
+### What Changed & How to Verify
+* **Browser-Friendly Live Feed:** Replaced OpenSky with `api.adsb.lol/v2/hex/...`, which allows up to 500 free requests per day directly from a browser without CORS errors [1.2.2].
+* **Note on Flight Activity:** Blimps rarely fly late at night or during winter weather. When the status pill in the top right shows `ADSB.lol Live • [Time]`, the connection is working—and you can click **Demo Mode: OFF** to test how active airships look on the radar.
+
+<FollowUp>
+If it still shows a connection error, let me know what the **status pill in the top right** says (or any error in your browser's **F12 Console**), and I can help troubleshoot it.
+</FollowUp>
