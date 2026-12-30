@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -85,6 +83,23 @@
     main {
       padding: 100px 20px;
     }
+
+    .hero-container {
+      position: relative;
+      max-width: fit-content;
+      margin: 0 auto;
+    }
+
+    .hero-text {
+      position: absolute;
+      top: 50%;
+      left: 30px;
+      transform: translateY(-50%);
+      z-index: 900;
+      background: rgba(16, 24, 39, 0.75);
+      padding: 25px 35px 25px 5px;
+      border-radius: 12px;
+    }
     
     h2 {
       font-size: 42px;
@@ -137,13 +152,17 @@
 
   
   <main>
-    <img src="akron.png" alt="" class="akron">
-    <h2>
-      About The Hardy Blimp co
-    </h2>
-    <p>
-      The dirigible promised a future of adventure and grandeur that we would never see. Here at the Hardy Blimp co we hope to restore that vision through the development of remotely operated airships.
-    </p>
+    <div class="hero-container">
+      <img src="akron.png" alt="" class="akron">
+      <div class="hero-text">
+        <h2>
+          About The Hardy Blimp co
+        </h2>
+        <p>
+          The dirigible promised a future of adventure and grandeur that we would never see. Here at the Hardy Blimp co we hope to restore that vision through the development of remotely operated airships.
+        </p>
+      </div>
+    </div>
   </main>
   <footer>
     ©2026 Albert Hardy
