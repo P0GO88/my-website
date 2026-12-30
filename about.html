@@ -1,137 +1,370 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hardy Blimp co</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyWatch | Live Blimp & Airship Radar</title>
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  
   <style>
+    :root {
+      --bg-dark: #0b1120;
+      --panel-bg: #111827;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --status-live: #22c55e;
+      --status-offline: #64748b;
+    }
+
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
     }
 
-    
+    /* Header */
     header {
-      position: sticky;
-      top: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.5rem;
+      background-color: var(--panel-bg);
+      border-bottom: 1px solid var(--border);
       z-index: 1000;
-      padding: 50px;
-      background: #FFFFFF;
     }
 
-    
-    .about_button {
-      background: #fff;
-      color: black;
-      border: none;
-      padding: 15px 28px;
-      border-radius: 8px;
-      font-size: 24px;
-      cursor: pointer;
-      position: absolute;
-      top: 17.5px;
-      right: 168px;
-      z-index: 1001;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
     }
 
-    .contact_button {
-      background: #fff;
-      color: black;
-      border: none;
-      padding: 15px 28px;
-      border-radius: 8px;
-      font-size: 24px;
-      cursor: pointer;
-      position: absolute;
-      top: 17.5px;
-      right: 20px;
-      z-index: 1001;
+    .brand span {
+      color: var(--accent);
     }
 
-    .about_button:hover {
-       background: #b91c1c;
-    }
-    
-    .logo {
-    position: absolute;
-    top: 15px;
-    left: 20px;
-    width: 300px;
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
     }
 
-
-    header h1 {
-      color: #60a5fa;
-      margin: 0;
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      background: var(--bg-dark);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
     }
 
-    main {
-      padding: 100px 20px;
-    }
-    
-    h2 {
-      font-size: 42px;
-    }
-
-    p {
-      color: #cbd5e1;
-      font-size: 18px;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--status-live);
+      box-shadow: 0 0 8px var(--status-live);
     }
 
     button {
-      background: #3b82f6;
-      color: white;
+      background-color: var(--accent);
+      color: #0b1120;
       border: none;
-      padding: 15px 28px;
-      border-radius: 8px;
-      font-size: 16px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
       cursor: pointer;
+      transition: opacity 0.2s;
     }
 
     button:hover {
-      background: #2563eb;
+      opacity: 0.9;
     }
 
-    footer {
-      padding: 400px;
-      color: #94a3b8;
+    button.secondary {
+      background-color: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-glow);
+    }
+
+    /* Main Layout */
+    main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar Fleet List */
+    aside {
+      width: 340px;
+      background-color: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .fleet-list {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .blimp-card {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+
+    .blimp-card:hover {
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .blimp-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.airborne {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--status-live);
+    }
+
+    .badge.grounded {
+      background: rgba(100, 116, 139, 0.15);
+      color: var(--status-offline);
+    }
+
+    .blimp-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .telemetry-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      margin-bottom: 2px;
+    }
+
+    /* Map Container */
+    #map {
+      flex: 1;
+      height: 100%;
+      background-color: #090d16;
+    }
+
+    /* Custom Blimp Map Icon */
+    .blimp-marker {
+      font-size: 24px;
+      text-align: center;
+      line-height: 30px;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+      transition: transform 0.5s ease;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        flex-direction: column-reverse;
+      }
+      aside {
+        width: 100%;
+        height: 45%;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
     }
   </style>
 </head>
 <body>
-  
+
   <header>
-    <h1></h1>
-    <button class="about_button" onclick="alert('About Hardy Blimp co')">
-      About
-    </button>
-    <button class="contact_button" onclick="alert('Contact Hardy Blimp co')">
-      Contact
-    </button>
-    <img src="logo.png" alt="Logo" class="logo">
+    <div class="brand">
+      🎈 SkyWatch <span>Blimp Radar</span>
+    </div>
+    <div class="controls">
+      <div class="status-pill">
+        <div class="dot" id="status-dot"></div>
+        <span id="status-text">Connecting to OpenSky...</span>
+      </div>
+      <button class="secondary" id="demo-btn" onclick="toggleDemo()">Demo Mode: OFF</button>
+      <button onclick="fetchBlimpData()">Refresh Now</button>
+    </div>
   </header>
-  <header2></header2>
 
-  
   <main>
-    <h2>Michigan's leader in airship development</h2>
-    <p></p>
-    <button onclick="alert('')">
-      Learn More
-    </button>
+    <aside>
+      <div class="sidebar-header">Tracked Airship Fleet</div>
+      <div class="fleet-list" id="fleet-list"></div>
+    </aside>
+    <div id="map"></div>
   </main>
-  <footer>
-    ©2026 Albert Hardy
-  </footer>
 
-</body>
-</html>
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com"></script>
+  
+  <script>
+    // Known active blimps & airships with their ICAO24 hex transponder IDs
+    const FLEET = [
+      { icao24: "a00002", name: "Goodyear Wingfoot One", reg: "N1A", operator: "Goodyear Tire & Rubber", home: [41.0281, -81.4644] },
+      { icao24: "a18d78", name: "Goodyear Wingfoot Two", reg: "N2A", operator: "Goodyear Tire & Rubber", home: [33.8548, -118.2817] },
+      { icao24: "a31a9e", name: "Goodyear Wingfoot Three", reg: "N3A", operator: "Goodyear Tire & Rubber", home: [26.2508, -80.1111] },
+      { icao24: "3f232b", name: "Goodyear Europe (Zeppelin NT)", reg: "D-LZFN", operator: "Deutsche Zeppelin-Reederei", home: [47.6713, 9.5115] },
+      { icao24: "3f232a", name: "Zeppelin NT Bodensee", reg: "D-LZZF", operator: "Deutsche Zeppelin-Reederei", home: [47.6713, 9.5115] }
+    ];
+
+    let isDemoMode = false;
+    let markers = {};
+
+    // Initialize Dark Mode Map
+    const map = L.map("map").setView([36.5, -40.0], 3);
+    L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      maxZoom: 18
+    }).addTo(map);
+
+    // Build custom blimp icon
+    function createBlimpIcon(heading = 0) {
+      return L.divIcon({
+        className: "custom-blimp-icon",
+        html: `<div class="blimp-marker" style="transform: rotate(${heading}deg);">🛸</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+    }
+
+    // Fetch live ADS-B state vectors from OpenSky Network
+    async function fetchBlimpData() {
+      const statusText = document.getElementById("status-text");
+      
+      if (isDemoMode) {
+        renderFleet(getSimulatedData());
+        statusText.textContent = "Simulated Live Feed";
+        return;
+      }
+
+      statusText.textContent = "Scanning ADS-B...";
+      const queryParams = FLEET.map(b => `icao24=${b.icao24}`).join("&");
+      const url = `https://opensky-network.org{queryParams}`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        
+        const liveStates = {};
+        if (data.states) {
+          data.states.forEach(s => {
+            // OpenSky state array indices: 0=icao24, 5=lon, 6=lat, 7=baro_altitude(m), 9=velocity(m/s), 10=true_track
+            liveStates[s[0].toLowerCase()] = {
+              lon: s[5],
+              lat: s[6],
+              altFt: s[7] ? Math.round(s[7] * 3.28084) : 0,
+              speedKts: s[9] ? Math.round(s[9] * 1.94384) : 0,
+              heading: s[10] ? Math.round(s[10]) : 0
+            };
+          });
+        }
+
+        renderFleet(liveStates);
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        statusText.textContent = `Live • Updated ${now}`;
+      } catch (err) {
+        console.warn("OpenSky API rate-limited or unreachable:", err);
+        statusText.textContent = "API Rate Limited (Try Demo Mode)";
+        renderFleet({});
+      }
+    }
+
+    // Simulated flight data for testing UI when blimps are hangared
+    function getSimulatedData() {
+      const offset = (Math.random() - 0.5) * 0.05;
+      return {
+        "a00002": { lat: 41.0814 + offset, lon: -81.5190 + offset, altFt: 1450, speedKts: 34, heading: 115 },
+        "3f232b": { lat: 47.6580 + offset, lon: 9.4790 + offset, altFt: 1800, speedKts: 41, heading: 270 }
+      };
+    }
+
+    // Render sidebar cards & update map markers
+    function renderFleet(liveStates) {
+      const listEl = document.getElementById("fleet-list");
+      listEl.innerHTML = "";
+
+      FLEET.forEach(blimp => {
+        const live = liveStates[blimp.icao24];
+        const isAirborne = Boolean(live && live.lat && live.lon);
+
+        // Update or remove map marker
+        if (isAirborne) {
+          if (markers[blimp.icao24]) {
+            markers[blimp.icao24].setLatLng([live.lat, live.lon]);
+            markers[blimp.icao24].setIcon(createBlimpIcon(live.heading));
+          } else {
+
