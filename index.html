@@ -15,76 +15,82 @@
       background: #101827;
       color: white;
       text-align: center;
+      /* Keeps footer at the bottom on tall screens without huge padding */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 1000;
-      padding: 50px;
       background: #FFFFFF;
+      padding: 15px 24px;
+      /* Flexbox replaces absolute positioning so items never overlap */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
     }
 
-    .about_button {
-      background: #fff;
-      color: black;
-      border: none;
-      padding: 15px 28px;
-      border-radius: 8px;
-      font-size: 24px;
-      cursor: pointer;
-      position: absolute;
-      top: 17.5px;
-      right: 168px;
-      z-index: 1001;
-      text-decoration: none;
-    }
-
-    .contact_button {
-      background: #fff;
-      color: black;
-      border: none;
-      padding: 15px 28px;
-      border-radius: 8px;
-      font-size: 24px;
-      cursor: pointer;
-      position: absolute;
-      top: 17.5px;
-      right: 20px;
-      z-index: 1001;
-      text-decoration: none;
-    }
-
-    .about_button:hover,
-    .contact_button:hover {
-      color: #94a3b8;
-    }
-    
     .logo {
-      position: absolute;
-      top: 15px;
-      left: 20px;
-      width: 300px;
-    }
-    
-    .center-img {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
       display: block;
-      margin-left: auto;
-      margin-right: auto;
-      width: 800px;
     }
 
-    header h1 {
-      color: #60a5fa;
-      margin: 0;
+    nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-button {
+      background: #fff;
+      color: black;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-button:hover {
+      color: #94a3b8;
     }
 
     main {
-      padding: 100px 20px;
+      flex: 1;
+      padding: 60px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
-    
+
+    .hero-container {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .center-img {
+      display: block;
+      width: 100%;
+      max-width: 800px;
+      height: auto;
+      margin: 0 auto 24px auto;
+    }
+
     h2 {
-      font-size: 42px;
+      /* Scales smoothly between 26px on phones and 42px on desktop */
+      font-size: clamp(26px, 5vw, 42px);
+      margin: 0 0 30px 0;
+      line-height: 1.2;
     }
 
     p {
@@ -92,7 +98,7 @@
       font-size: 18px;
     }
 
-    button {
+    .cta-button {
       background: #3b82f6;
       color: white;
       border: none;
@@ -100,25 +106,53 @@
       border-radius: 8px;
       font-size: 16px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s;
     }
 
-    button:hover {
+    .cta-button:hover {
       background: #2563eb;
     }
 
     footer {
-      padding: 400px;
+      padding: 60px 20px;
       color: #94a3b8;
+    }
+
+    /* Mobile-specific adjustments for screens 650px and narrower */
+    @media (max-width: 650px) {
+      header {
+        flex-direction: column;
+        justify-content: center;
+        padding: 15px;
+      }
+
+      .logo {
+        width: 200px;
+      }
+
+      .nav-button {
+        font-size: 18px;
+        padding: 8px 14px;
+      }
+
+      main {
+        padding: 40px 16px;
+      }
     }
   </style>
 </head>
 <body>
-  
+
 <header>
-  <h1></h1>
-  <a href="about.html" class="about_button">About</a>
-  <a href="contact.html" class="contact_button">Contact</a>
-  <img src="logo.png" alt="Logo" class="logo">
+  <a href="index.html">
+    <img src="logo.png" alt="Hardy Blimp Co Logo" class="logo">
+  </a>
+  <nav>
+    <a href="about.html" class="nav-button">About</a>
+    <a href="contact.html" class="nav-button">Contact</a>
+  </nav>
 </header>
 
 <main>
@@ -127,9 +161,7 @@
     <h2 class="hero-text">Michigan's leader in airship development</h2>
   </div>
   
-  <button type="button" onclick="window.location.href='about.html'">
-    Learn More
-  </button>
+  <a href="about.html" class="cta-button">Learn More</a>
 </main>
 
 <footer>
@@ -138,3 +170,4 @@
 
 </body>
 </html>
+
